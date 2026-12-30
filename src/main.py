@@ -1,4 +1,4 @@
-from portals.server import main
+from portals.export import main
 
 if __name__ == "__main__":
     main()

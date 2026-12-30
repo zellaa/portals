@@ -29,3 +29,8 @@ include = ["src", "tests"]
 
 [tool.portals]
 pandoc-version = "3.15"
+
+[tool.portals.publication]
+title = "Moving Portal Thought Experiment"
+summary = "Exploring the frames of reference of what happens when one half of a two-way portal moves over a stationary box."
+date = 2026-12-30

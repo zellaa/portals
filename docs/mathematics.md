@@ -1,5 +1,19 @@
 # Mathematics
 
+I saw this image floating online:
+![Original portal thought experiment, showing two possible outcomes.](../pics/portal-1.jpg){.thought-experiment width=636 height=424}
+and wanted to see what this would look like via a relatively rigorous approach,
+so I decided to go through the maths and also build out a small applet that
+showcases the different reference frames in play here.
+
+Mainly, I wanted to prove to myself that this approach doesn't need to violate
+any conservation laws (assuming we use 'realistic' portals, i.e. ones that are
+massive). You can view the applet here:
+
+- [Portal laboratory](/applets/portals/)
+
+or proceed to the maths below.
+
 ## Problem and initial conditions {#setup}
 
 ![Initial positions and velocities.](/diagrams/setup.svg){.setup-diagram

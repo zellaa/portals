@@ -8,6 +8,12 @@ from decimal import Decimal, InvalidOperation, localcontext
 from typing import TypedDict
 
 C = 299_792_458
+PRECISION = 60
+FIXED_EXAMPLE = {
+    "speed": Decimal("0.6") * C,
+    "mass": Decimal(2),
+    "mass_ratio": Decimal(20),
+}
 
 
 class _LabBody(TypedDict):
@@ -18,7 +24,7 @@ class _LabBody(TypedDict):
     momentum_change: Decimal
 
 
-def _number(value: float, name: str) -> Decimal:
+def _number(value: float | int | Decimal, name: str) -> Decimal:
     try:
         result = Decimal(str(value))
     except (InvalidOperation, ValueError) as exc:
@@ -56,15 +62,19 @@ def _portals(objects):
     }
 
 
-def calculate(speed: float = 8, mass: float = 2, mass_ratio: float = 1000) -> dict:
-    """Return inertial states and a view following the box across passage.
+def calculate_decimal(
+    speed: float | int | Decimal = 8,
+    mass: float | int | Decimal = 2,
+    mass_ratio: float | int | Decimal = 1000,
+) -> dict:
+    """Return Decimal inertial states and a view following the box across passage.
 
     Passage matches box states in the mouths' initial rest frames. Local event
     balances add the incoming box to Orange and subtract the outgoing box from
-    Blue. All differences and observer transformations precede float conversion.
+    Blue. All differences and observer transformations use 60-digit precision.
     """
     with localcontext() as context:
-        context.prec = 60
+        context.prec = PRECISION
         v = _number(speed, "speed")
         m = _number(mass, "mass")
         ratio = _number(mass_ratio, "mass_ratio")
@@ -159,16 +169,19 @@ def calculate(speed: float = 8, mass: float = 2, mass_ratio: float = 1000) -> di
             change["rest_energy"] = change["mass"] * c2
             change["energy"] = change["kinetic_energy"] + change["rest_energy"]
             box_objects[name] = {"before": before, "after": after, "change": change}
-        return _floats(
-            {
-                "inputs": {
-                    "speed": v,
-                    "mass": m,
-                    "mass_ratio": ratio,
-                    "mouth_mass": mouth_mass,
-                    "c": c,
-                },
-                "frames": frames,
-                "box_view": {"objects": box_objects, "portals": _portals(box_objects)},
-            }
-        )
+        return {
+            "inputs": {
+                "speed": v,
+                "mass": m,
+                "mass_ratio": ratio,
+                "mouth_mass": mouth_mass,
+                "c": c,
+            },
+            "frames": frames,
+            "box_view": {"objects": box_objects, "portals": _portals(box_objects)},
+        }
+
+
+def calculate(speed: float = 8, mass: float = 2, mass_ratio: float = 1000) -> dict:
+    """Return the calculated Decimal states converted to floats."""
+    return _floats(calculate_decimal(speed, mass, mass_ratio))
